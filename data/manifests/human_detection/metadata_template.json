@@ -1,0 +1,21 @@
+{
+  "dataset_name": "",
+  "dataset_version": "",
+  "official_source": "",
+  "access_date": "",
+  "access_method": "",
+  "license_name": "UNVERIFIED",
+  "license_version": "",
+  "license_evidence_url": "",
+  "academic_non_commercial_status": "UNVERIFIED",
+  "commercial_use_status": "UNVERIFIED",
+  "modification_derivative_status": "UNVERIFIED",
+  "model_training_status": "UNVERIFIED",
+  "redistribution_status": "UNVERIFIED",
+  "weight_distribution_status": "UNVERIFIED",
+  "attribution_obligation": "",
+  "share_alike_obligation": "UNVERIFIED",
+  "permission_verified": false,
+  "source_archive_hash": "",
+  "notes": "No dataset is approved for training until its intended use and licensing permissions have been verified. Unknown permissions must remain UNVERIFIED."
+}

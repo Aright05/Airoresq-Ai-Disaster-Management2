@@ -1,0 +1,37 @@
+{
+  "dataset_name": "Okutama-Action",
+  "dataset_version": "1.0 (official release; distinct from Okutama-Swiss segmentation dataset)",
+  "official_source": "https://okutama-action.org/",
+  "official_license_url": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+  "license_name": "Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported",
+  "license_version": "3.0",
+  "license_evidence_url": "https://okutama-action.org/",
+  "access_date": "2026-12-04",
+  "access_method": "Manual lawful download from https://okutama-action.org/ (540 MB sample first)",
+  "academic_non_commercial_status": "CONDITIONAL",
+  "commercial_use_status": "NOT_PERMITTED",
+  "attribution_obligation": "Required under CC BY-NC-SA 3.0 (give appropriate credit, link to license, indicate changes).",
+  "share_alike_obligation": "Applies to distributed adaptations under CC BY-NC-SA 3.0.",
+  "modification_derivative_status": "CONDITIONAL",
+  "model_training_status": "UNVERIFIED",
+  "redistribution_status": "CONDITIONAL",
+  "weight_distribution_status": "UNVERIFIED",
+  "permission_verified": false,
+  "approved_for_training": false,
+  "source_archive_hash": "",
+  "dataset_size_info": {
+    "sample_4k_video_and_labels": "540 MB (1 4K video + labels)",
+    "full_720p_train_set": "5.3 GB",
+    "full_720p_test_set": "1.5 GB",
+    "sequences_total": 43,
+    "sequence_duration": "1 minute each",
+    "action_classes": 12
+  },
+  "evidence_date": "2026-12-04",
+  "unresolved_legal_questions": [
+    "Does CC BY-NC-SA 3.0 explicitly authorize AI model training without additional legal assessment?",
+    "Do trained model weights constitute a derivative work/adaptation triggering ShareAlike (SA) obligations?",
+    "What privacy, publicity, or institutional ethics considerations apply to recorded human subjects?"
+  ],
+  "notes": "Candidate evidence record only. Do not confuse Okutama-Action with Okutama-Swiss. Archive hash intentionally left blank until lawful download."
+}
