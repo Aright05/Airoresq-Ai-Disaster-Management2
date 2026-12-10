@@ -1,1 +1,0 @@
-"""AeroResQ backend application package."""

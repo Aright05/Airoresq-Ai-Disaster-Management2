@@ -1,59 +1,62 @@
-# AeroResQ — AI-Powered Drone-Based Disaster Management System
+# airoresq-ai-disaster-management
+Intelligent Aerial Vision for Disaster Detection and Rescue Support.
 
-**Intelligent Aerial Vision for Disaster Detection and Rescue Support**  
-*B.Tech Computer Science and Engineering Final-Year Project*
+## Daily GitHub Workflow for Team Members
 
-> **Current Status:** **Phase 1 Complete (Backend Foundation, Database & Mission API).** See [Phase 1 Report](docs/phase1_backend_report.md) for verification details.
+In this repository, **`main`** is our shared team branch, and each member works on their own personal branch (for example: `debajyoti`, `arijit`, `Radhyashyam`, or your assigned personal branch). Follow these steps every day to keep your work safe and in sync with the team.
 
----
+### 1. Before Starting Work
 
-## 1. Project Overview
-
-**AeroResQ** is a modular, research-oriented software prototype designed to analyze existing aerial drone imagery and video captured during disasters. It assists human operators by:
-1. Flagging **potential human survivors** for human-in-the-loop verification (**Pipeline A**).
-2. Identifying **buildings and structural damage** where supported by a labeled dataset and trained model (**Pipeline B**).
-3. Associating detections with **geographical coordinates** when verified EXIF GPS, telemetry logs, or mission coordinates are available—while remaining transparent when location data is missing.
-
-AeroResQ is a **CPU-first** software prototype with optional, independently verified GPU support. It does not involve physical drone hardware.
-
----
-
-## 2. Backend Quick Start (Phase 1)
-
-```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m app.db.init_db
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-See [backend/README.md](backend/README.md) for full setup, Swagger UI (`/docs`), and testing instructions.
-
----
-
-## 3. Proposed System Architecture
-
-```mermaid
-flowchart TB
-    Frontend["React + Vite + TypeScript + Tailwind + Recharts + Leaflet"] -->|REST JSON / Multipart| Backend["FastAPI + Pydantic + SQLAlchemy (SQLite)"]
-    Backend -->|FFmpeg + OpenCV| Storage["Local Media & Sampled Frames"]
-    Backend -->|Sequential Job Queue| PipeA["Pipeline A: Human Detection & Tracking"]
-    Backend -->|Sequential Job Queue| PipeB["Pipeline B: Infrastructure Damage Detection"]
-    PipeA -->|Read Frames| Storage
-    PipeB -->|Read Frames| Storage
-```
+1. **Open the project in Antigravity.**
+2. **Open the terminal** inside Antigravity.
+3. **Check your current branch** to see which branch you are on:
+   ```bash
+   git branch --show-current
+   ```
+4. **Make sure you are on your own branch** (not `main` or a teammate's branch). If you need to switch to your branch, run:
+   ```bash
+   git checkout <your-branch-name>
+   ```
+   *(Replace `<your-branch-name>` with your branch, such as `debajyoti`, `arijit`, or `Radhyashyam`.)*
+5. **Check for any pending or unsaved changes** in your workspace:
+   ```bash
+   git status
+   ```
+   If you see uncommitted changes from earlier, commit or review them before pulling updates.
+6. **Fetch the latest updates from GitHub** (this downloads updates safely without changing your files):
+   ```bash
+   git fetch origin
+   ```
+7. **Safely synchronize your branch with `main`** (our shared branch where everyone's Pull Requests are merged):
+   ```bash
+   git merge origin/main
+   ```
+   This brings your teammates' latest approved changes into your personal branch without rewriting history.
 
 ---
 
-## 4. Documentation Index
+### 2. After Completing Work
 
-1. [01. Project Requirements](docs/01_project_requirements.md)
-2. [02. System Architecture](docs/02_system_architecture.md)
-3. [03. Database Design](docs/03_database_design.md)
-4. [04. API Specification](docs/04_api_specification.md)
-5. [05. AI Research Strategy](docs/05_ai_research_strategy.md)
-6. [06. Mapping Strategy](docs/06_mapping_strategy.md)
-7. [07. Development Roadmap](docs/07_development_roadmap.md)
-8. [08. Risk Analysis](docs/08_risk_analysis.md)
-9. [Phase 1 Backend Report](docs/phase1_backend_report.md)
+1. **Check which files you modified or added:**
+   ```bash
+   git status
+   ```
+2. **Stage all your changes** so they are ready to be saved:
+   ```bash
+   git add .
+   ```
+3. **Commit your changes** with a short, clear message describing what you did:
+   ```bash
+   git commit -m "Describe your changes here"
+   ```
+4. **Push your branch to GitHub:**
+   ```bash
+   git push origin <your-branch-name>
+   ```
+5. **Create a Pull Request (PR) on GitHub** when your work is ready for review:
+   - Go to the repository on GitHub.
+   - Click **Compare & pull request**.
+   - Set **base** to `main` and **compare** to `<your-branch-name>`.
+   - Add a brief description and submit the PR for teammates to review and merge.
+
+---

@@ -1,31 +1,20 @@
-# Python virtual environments
-ai_env/
-.venv/
-venv/
-env/
-
-# Python cache
+<<<<<<< Updated upstream
 __pycache__/
-*.py[cod]
+*.pyc
+.venv/
+*.pt
+models/
+uploads/
+outputs/
+*.tmp
+temp/
+tmp/
 .pytest_cache/
-.mypy_cache/
-
-# Environment variables
+node_modules/
+dist/
+frontend/node_modules/
+frontend/dist/
 .env
-.env.*
-
-# IDE
-.vscode/
-.idea/
-
-# Temporary files
-*.log
-.DS_Store
-
-# Datasets (never commit downloaded or processed third-party datasets)
-data/raw/
-data/processed/
-data/dataset_reports/
-*.zip
-*.tar.gz
-*.7z
+=======
+__pycache__
+>>>>>>> Stashed changes
