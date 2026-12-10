@@ -1,4 +1,5 @@
 import {
+  Camera,
   Image as ImageIcon,
   Info,
   LayoutDashboard,
@@ -18,6 +19,7 @@ const navItems = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/image-detection', label: 'Image Detection', icon: ImageIcon },
   { to: '/video-detection', label: 'Video Detection', icon: Video },
+  { to: '/live-camera', label: 'Live Camera', icon: Camera },
   { to: '/about', label: 'About Project', icon: Info },
 ];
 

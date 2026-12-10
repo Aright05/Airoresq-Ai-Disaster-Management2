@@ -12,12 +12,15 @@ from pathlib import Path
 from typing import Any
 
 import cv2
+import numpy as np
 import torch
 from fastapi import HTTPException, UploadFile, status
+from starlette.concurrency import run_in_threadpool
 
 from backend.config import BackendSettings, settings
 from backend.schemas import (
     DetectionItem,
+    FrameDetectionResponse,
     FrameResult,
     HealthResponse,
     ImageDetectionResponse,
@@ -40,7 +43,10 @@ _MEDIA_TYPES = {
 }
 
 _detector_lock = threading.Lock()
+_inference_lock = threading.Lock()
 _detector_instance: HumanDetector | None = None
+_ALLOWED_JPEG_EXTENSIONS = {".jpg", ".jpeg"}
+_ALLOWED_JPEG_CONTENT_TYPES = {"", "image/jpeg", "image/jpg", "application/octet-stream"}
 
 
 def get_detector(active_settings: BackendSettings | None = None) -> HumanDetector:
@@ -329,3 +335,80 @@ def resolve_output_file(
 
     media_type = _MEDIA_TYPES.get(target.suffix.lower(), "application/octet-stream")
     return target, media_type
+
+
+def _infer_frame_sync(
+    frame: np.ndarray,
+    detector: HumanDetector,
+) -> tuple[list[DetectionItem], float]:
+    """Run thread-safe synchronous YOLO inference on an in-memory BGR frame."""
+    with _inference_lock:
+        t0 = time.perf_counter()
+        detections = detector.detect(frame)
+        inference_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    items = [DetectionItem(**det.to_dict()) for det in detections]
+    return items, inference_ms
+
+
+async def detect_frame_bytes(
+    file: UploadFile,
+    active_settings: BackendSettings | None = None,
+) -> FrameDetectionResponse:
+    """Decode an uploaded JPEG frame in memory and return detections without disk I/O."""
+    active_settings = active_settings or settings
+
+    ext = Path(file.filename or "frame.jpg").suffix.lower()
+    if ext and ext not in _ALLOWED_JPEG_EXTENSIONS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Unsupported frame extension '{ext}'. Only JPEG (.jpg, .jpeg) is accepted.",
+        )
+
+    content_type = (file.content_type or "").lower().split(";")[0].strip()
+    if content_type not in _ALLOWED_JPEG_CONTENT_TYPES:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Unsupported frame content type '{content_type}'. Expected image/jpeg.",
+        )
+
+    raw_bytes = await file.read(active_settings.max_frame_size_bytes + 1)
+    if len(raw_bytes) == 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded frame is empty.",
+        )
+    if len(raw_bytes) > active_settings.max_frame_size_bytes:
+        max_mb = active_settings.max_frame_size_bytes / (1024 * 1024)
+        raise HTTPException(
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+            detail=f"Uploaded frame exceeds maximum allowed size of {max_mb:.1f} MB.",
+        )
+
+    buffer = np.frombuffer(raw_bytes, dtype=np.uint8)
+    frame = await run_in_threadpool(cv2.imdecode, buffer, cv2.IMREAD_COLOR)
+    if frame is None or frame.size == 0 or frame.ndim != 3:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid JPEG frame data.",
+        )
+
+    height, width = frame.shape[:2]
+    try:
+        detector = get_detector(active_settings)
+        items, inference_ms = await run_in_threadpool(_infer_frame_sync, frame, detector)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Frame inference failed due to an internal processing error.",
+        ) from exc
+
+    return FrameDetectionResponse(
+        status="success",
+        frame_width=int(width),
+        frame_height=int(height),
+        human_count=len(items),
+        detections=items,
+        inference_time_ms=inference_ms,
+    )

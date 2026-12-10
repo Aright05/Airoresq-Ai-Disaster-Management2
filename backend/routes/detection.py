@@ -5,8 +5,13 @@ from __future__ import annotations
 from fastapi import APIRouter, File, Query, UploadFile
 from fastapi.responses import FileResponse
 
-from backend.schemas import ImageDetectionResponse, VideoDetectionResponse
+from backend.schemas import (
+    FrameDetectionResponse,
+    ImageDetectionResponse,
+    VideoDetectionResponse,
+)
 from backend.services.detection_service import (
+    detect_frame_bytes,
     detect_uploaded_image,
     detect_uploaded_video,
     resolve_output_file,
@@ -39,6 +44,19 @@ async def detect_video(
 ) -> VideoDetectionResponse:
     """Run frame-by-frame human detection on an uploaded video."""
     return await detect_uploaded_video(file)
+
+
+@router.post(
+    "/detect/frame",
+    response_model=FrameDetectionResponse,
+    summary="Detect visible humans in a single webcam JPEG frame",
+    description="Decodes an uploaded JPEG frame in memory without writing files to disk and returns bounding boxes, confidences, human count, and inference latency.",
+)
+async def detect_frame(
+    file: UploadFile = File(..., description="Single JPEG webcam frame (.jpg / .jpeg)."),
+) -> FrameDetectionResponse:
+    """Run in-memory human detection on a single JPEG frame."""
+    return await detect_frame_bytes(file)
 
 
 @router.get(

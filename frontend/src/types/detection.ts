@@ -52,3 +52,12 @@ export interface SessionActivityItem {
   processingTimeSeconds: number;
   timestampIso: string;
 }
+
+export interface FrameDetectionResponse {
+  status: string;
+  frame_width: number;
+  frame_height: number;
+  human_count: number;
+  detections: DetectionItem[];
+  inference_time_ms: number;
+}

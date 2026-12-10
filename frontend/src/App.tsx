@@ -6,6 +6,7 @@ import { SessionProvider } from './context/SessionContext';
 import { AboutPage } from './pages/AboutPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ImageDetectionPage } from './pages/ImageDetectionPage';
+import { LiveCameraPage } from './pages/LiveCameraPage';
 import { VideoDetectionPage } from './pages/VideoDetectionPage';
 
 const PAGE_META: Record<string, { title: string; subtitle: string }> = {
@@ -20,6 +21,10 @@ const PAGE_META: Record<string, { title: string; subtitle: string }> = {
   '/video-detection': {
     title: 'Video Detection',
     subtitle: 'Frame-by-frame drone video analysis and H.264 MP4 export',
+  },
+  '/live-camera': {
+    title: 'Live Camera',
+    subtitle: 'Laptop webcam preview and stream lifecycle management',
   },
   '/about': {
     title: 'About Project',
@@ -52,6 +57,7 @@ function AppShell() {
             <Route path="/" element={<DashboardPage />} />
             <Route path="/image-detection" element={<ImageDetectionPage />} />
             <Route path="/video-detection" element={<VideoDetectionPage />} />
+            <Route path="/live-camera" element={<LiveCameraPage />} />
             <Route path="/about" element={<AboutPage />} />
           </Routes>
         </main>

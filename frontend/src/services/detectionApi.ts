@@ -1,5 +1,6 @@
 import axios, { AxiosError } from 'axios';
 import type {
+  FrameDetectionResponse,
   HealthResponse,
   ImageDetectionResponse,
   VideoDetectionResponse,
@@ -93,5 +94,34 @@ export async function detectVideo(file: File): Promise<VideoDetectionResponse> {
     return data;
   } catch (err) {
     throw extractApiError(err, 'Video human detection failed.');
+  }
+}
+
+export async function detectFrame(
+  frameBlob: Blob,
+  signal?: AbortSignal,
+): Promise<FrameDetectionResponse> {
+  const formData = new FormData();
+  formData.append('file', frameBlob, 'webcam_frame.jpg');
+
+  try {
+    const { data } = await apiClient.post<FrameDetectionResponse>(
+      '/api/detect/frame',
+      formData,
+      {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        signal,
+        timeout: 15000,
+      },
+    );
+    if (!data || !Array.isArray(data.detections)) {
+      throw new Error('Unexpected frame detection response format.');
+    }
+    return data;
+  } catch (err) {
+    if (axios.isCancel(err)) {
+      throw err;
+    }
+    throw extractApiError(err, 'Live frame human detection failed.');
   }
 }

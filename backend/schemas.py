@@ -65,3 +65,14 @@ class VideoDetectionResponse(BaseModel):
     )
     metadata_url: str = Field(..., examples=["/api/outputs/abc123_metadata.json"])
     processing_time_seconds: float = Field(..., ge=0.0, examples=[1.254])
+
+
+class FrameDetectionResponse(BaseModel):
+    """Lightweight response payload for real-time in-memory webcam frame detection."""
+
+    status: str = Field(..., examples=["success"])
+    frame_width: int = Field(..., gt=0, examples=[640])
+    frame_height: int = Field(..., gt=0, examples=[480])
+    human_count: int = Field(..., ge=0, examples=[2])
+    detections: list[DetectionItem]
+    inference_time_ms: float = Field(..., ge=0.0, examples=[11.42])

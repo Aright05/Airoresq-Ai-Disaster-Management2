@@ -198,3 +198,70 @@ def test_swagger_docs_available(api_client: TestClient) -> None:
     """Verify /docs and /redoc endpoints are configured and reachable."""
     assert api_client.get("/docs").status_code == 200
     assert api_client.get("/redoc").status_code == 200
+
+
+def test_valid_frame_detection_without_disk_writes(api_client: TestClient) -> None:
+    """Verify /api/detect/frame returns detections in memory with zero disk output."""
+    assert BUS_IMAGE_PATH.exists()
+    outputs_before = set(settings.output_dir.glob("*")) if settings.output_dir.exists() else set()
+    uploads_before = set(settings.upload_dir.glob("*")) if settings.upload_dir.exists() else set()
+
+    with BUS_IMAGE_PATH.open("rb") as fh:
+        resp = api_client.post(
+            "/api/detect/frame",
+            files={"file": ("frame.jpg", fh, "image/jpeg")},
+        )
+
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["status"] == "success"
+    assert data["frame_width"] == 810
+    assert data["frame_height"] == 1080
+    assert data["human_count"] == 4
+    assert len(data["detections"]) == 4
+    assert data["inference_time_ms"] >= 0.0
+    for det in data["detections"]:
+        assert det["class_name"] == "person"
+        assert 0.0 < det["confidence"] <= 1.0
+        x1, y1, x2, y2 = det["bbox_xyxy"]
+        assert x2 > x1 and y2 > y1
+
+    outputs_after = set(settings.output_dir.glob("*")) if settings.output_dir.exists() else set()
+    uploads_after = set(settings.upload_dir.glob("*")) if settings.upload_dir.exists() else set()
+    assert outputs_after == outputs_before
+    assert uploads_after == uploads_before
+
+
+def test_invalid_and_empty_frame_uploads(api_client: TestClient) -> None:
+    """Verify invalid JPEG bytes, empty upload, and wrong format return HTTP 400."""
+    resp_empty = api_client.post(
+        "/api/detect/frame",
+        files={"file": ("empty.jpg", b"", "image/jpeg")},
+    )
+    assert resp_empty.status_code == 400
+
+    resp_corrupt = api_client.post(
+        "/api/detect/frame",
+        files={"file": ("corrupt.jpg", b"not-a-jpeg", "image/jpeg")},
+    )
+    assert resp_corrupt.status_code == 400
+
+    resp_ext = api_client.post(
+        "/api/detect/frame",
+        files={"file": ("frame.png", b"png-bytes", "image/png")},
+    )
+    assert resp_ext.status_code == 400
+
+
+def test_oversized_frame_rejection(
+    api_client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verify frames exceeding max_frame_size_bytes return HTTP 413."""
+    small_settings = dataclasses.replace(settings, max_frame_size_bytes=256)
+    monkeypatch.setattr(detection_service, "settings", small_settings)
+
+    resp = api_client.post(
+        "/api/detect/frame",
+        files={"file": ("large.jpg", b"x" * 512, "image/jpeg")},
+    )
+    assert resp.status_code == 413

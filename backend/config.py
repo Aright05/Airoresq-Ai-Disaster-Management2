@@ -30,6 +30,9 @@ class BackendSettings:
     max_video_size_bytes: int = int(
         os.getenv("AIRORESQ_MAX_VIDEO_BYTES", str(100 * 1024 * 1024))
     )
+    max_frame_size_bytes: int = int(
+        os.getenv("AIRORESQ_MAX_FRAME_BYTES", str(5 * 1024 * 1024))
+    )
     max_video_duration_seconds: float = float(
         os.getenv("AIRORESQ_MAX_VIDEO_SECONDS", "120.0")
     )

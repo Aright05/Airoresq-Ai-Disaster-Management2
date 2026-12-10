@@ -1,6 +1,7 @@
 import {
   Activity,
   ArrowRight,
+  Camera,
   Cpu,
   Image as ImageIcon,
   Layers,
@@ -66,7 +67,7 @@ export function DashboardPage() {
 
       <DetectionSummary stats={stats} />
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         <Link
           to="/image-detection"
           className="group relative overflow-hidden rounded-2xl border border-[#E2EBE8] bg-white p-6 shadow-xs transition-all duration-150 hover:border-[#00BFA6]/50 hover:shadow-md"
@@ -112,6 +113,30 @@ export function DashboardPage() {
               </div>
             </div>
             <ArrowRight className="h-5 w-5 shrink-0 text-[#647780] transition-transform duration-150 group-hover:translate-x-1 group-hover:text-[#35B8E8]" />
+          </div>
+        </Link>
+
+        <Link
+          to="/live-camera"
+          className="group relative overflow-hidden rounded-2xl border border-[#E2EBE8] bg-white p-6 shadow-xs transition-all duration-150 hover:border-[#123B46]/40 hover:shadow-md"
+        >
+          <div className="absolute inset-x-0 top-0 h-1 bg-[#123B46]" />
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-start gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#123B46]/10 text-[#123B46] ring-1 ring-[#123B46]/20">
+                <Camera className="h-6 w-6" />
+              </div>
+              <div>
+                <span className="inline-block rounded-full bg-[#123B46]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#123B46]">
+                  Local Webcam Feed
+                </span>
+                <h2 className="mt-2 text-base font-bold text-[#172B35]">Live Camera</h2>
+                <p className="mt-1 text-sm leading-relaxed text-[#647780]">
+                  Open the laptop webcam preview with start/stop stream controls and permission checks.
+                </p>
+              </div>
+            </div>
+            <ArrowRight className="h-5 w-5 shrink-0 text-[#647780] transition-transform duration-150 group-hover:translate-x-1 group-hover:text-[#123B46]" />
           </div>
         </Link>
       </div>
